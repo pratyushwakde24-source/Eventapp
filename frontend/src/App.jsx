@@ -2,15 +2,16 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { auth, signInWithGoogle } from './config/firebase';
 
-// IMPORT THE NEW COMPONENTS
+
 import Navbar from './components/Navbar';
 import QRCodeDisplay from './components/QRCodeDisplay';
+import CreateEvent from './pages/CreateEvent';
 
 function App() {
   const [user, setUser] = useState(null);
   const [events, setEvents] = useState([]);
   const [tickets, setTickets] = useState([]);
-  const [view, setView] = useState('events'); 
+  const [view, setView] = useState('events');
 
   useEffect(() => {
     auth.onAuthStateChanged(setUser);
@@ -51,10 +52,20 @@ function App() {
     } catch (e) { console.error(e); }
   };
 
+  const refreshEvents = async () => {
+    try {
+      const res = await axios.get('http://localhost:5000/api/events');
+      setEvents(res.data);
+      setView('events');
+    } catch (error) {
+      console.error('Failed to refresh events:', error);
+    }
+  };
+
   return (
     <div style={{ padding: 20, fontFamily: 'Arial', maxWidth: '900px', margin: '0 auto' }}>
       
-      {/* USE THE NAVBAR COMPONENT */}
+      
       <Navbar 
         user={user} 
         setView={setView} 
@@ -66,7 +77,10 @@ function App() {
         <div>
             <div style={{display:'flex', justifyContent:'space-between', alignItems:'center'}}>
               <h2>Upcoming Events</h2>
-              <button onClick={createTestEvent} style={{padding:'8px', cursor:'pointer'}}>+ Create Test Event</button>
+              <div style={{display:'flex', gap:'10px'}}>
+                <button onClick={() => setView('create')} style={{padding:'8px', cursor:'pointer', background:'#28a745', color:'white', border:'none', borderRadius:'4px'}}>+ Create Event</button>
+                <button onClick={createTestEvent} style={{padding:'8px', cursor:'pointer'}}>+ Create Test Event</button>
+              </div>
             </div>
             
             <div style={{ display: 'grid', gridTemplateColumns:'repeat(auto-fill, minmax(280px, 1fr))', gap: 20, marginTop: 20 }}>
@@ -75,7 +89,7 @@ function App() {
                       <h3 style={{marginTop:0}}>{ev.title}</h3>
                       <p>📅 {ev.date}</p>
                       <p>📍 {ev.location}</p>
-                      <h4 style={{color:'#007bff'}}>${ev.price}</h4>
+                      <h4 style={{color:'#007bff'}}>₹{ev.price}</h4>
                       <button 
                         onClick={() => bookTicket(ev.id)} 
                         style={{background:'#007bff', color:'white', border:'none', padding:'10px', width:'100%', cursor:'pointer', borderRadius:'6px', fontSize:'16px'}}>
@@ -91,12 +105,16 @@ function App() {
         <div>
             <h2>My Tickets</h2>
             {tickets.length === 0 && <p>No tickets found.</p>}
+
             
-            {/* USE THE QR DISPLAY COMPONENT */}
             {tickets.map(ticket => (
                 <QRCodeDisplay key={ticket.id} ticket={ticket} />
             ))}
         </div>
+      )}
+
+      {view === 'create' && (
+        <CreateEvent onEventCreated={refreshEvents} />
       )}
     </div>
   );

@@ -59,7 +59,7 @@ const Navbar = ({ user, setView, fetchTickets, signInWithGoogle }) => {
   );
 };
 
-// Simple style object for buttons
+
 const navButtonStyle = {
   background: 'transparent',
   border: '1px solid #ccc',

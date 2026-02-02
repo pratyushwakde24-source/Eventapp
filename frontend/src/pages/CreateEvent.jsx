@@ -1,14 +1,19 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 
-const CreateEvent = () => {
+const CreateEvent = ({ onEventCreated }) => {
   const [form, setForm] = useState({ title: '', date: '', location: '', price: '' });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await axios.post('http://localhost:5000/api/events', form);
-    alert('Event Created Successfully!');
-    setForm({ title: '', date: '', location: '', price: '' });
+    try {
+      await axios.post('http://localhost:5000/api/events', form);
+      alert('Event Created Successfully!');
+      setForm({ title: '', date: '', location: '', price: '' });
+      if (onEventCreated) onEventCreated();
+    } catch (error) {
+      alert('Failed to create event: ' + (error.response?.data?.error || error.message));
+    }
   };
 
   return (

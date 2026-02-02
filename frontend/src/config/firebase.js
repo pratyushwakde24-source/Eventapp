@@ -11,13 +11,13 @@ const firebaseConfig = {
   measurementId: "G-F8132DGQ7T"
 }; 
 
-// Initialize Firebase
+
 const app = initializeApp(firebaseConfig);
 
-// Initialize Auth with proper error handling
+
 export const auth = getAuth(app);
 
-// Configure Google Auth Provider with proper settings
+
 const provider = new GoogleAuthProvider();
 provider.setCustomParameters({
   prompt: 'select_account'

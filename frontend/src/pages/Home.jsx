@@ -5,7 +5,7 @@ const Home = ({ user }) => {
   const [events, setEvents] = useState([]);
 
   useEffect(() => {
-    // Fetch events from our Node.js backend
+    
     axios.get('http://localhost:5000/api/events').then(res => setEvents(res.data));
   }, []);
 
@@ -34,7 +34,7 @@ const Home = ({ user }) => {
             <h3>{event.title}</h3>
             <p><strong>Date:</strong> {event.date}</p>
             <p><strong>Loc:</strong> {event.location}</p>
-            <p><strong>Price:</strong> ${event.price}</p>
+            <p><strong>Price:</strong> ₹{event.price}</p>
             <button onClick={() => handleBook(event.id)} style={{ width: '100%', padding: '10px', background: '#007bff', color: 'white', border: 'none', cursor: 'pointer' }}>
               Book Ticket
             </button>
